@@ -121,7 +121,7 @@ public class AuthService {
         return issueSession(user, pref, "Web Browser", "signup-device", ipAddress, userAgent);
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = ApiException.class)
     public AuthDtos.AuthResponse login(AuthDtos.LoginRequest req, String ipAddress, String userAgent) {
         String id = req.identifier().trim();
         User user = userRepository.findByPhoneOrEmail(id, id.toLowerCase())
