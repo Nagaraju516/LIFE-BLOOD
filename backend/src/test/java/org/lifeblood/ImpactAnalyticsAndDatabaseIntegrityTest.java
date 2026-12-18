@@ -32,7 +32,7 @@ class ImpactAnalyticsAndDatabaseIntegrityTest {
     @Test
     void databaseHasAllCoreTablesAndZeroMoneyTables() {
         List<String> tableNames = jdbcTemplate.queryForList(
-                "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'PUBLIC'", String.class)
+                "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE LOWER(TABLE_SCHEMA) = 'public'", String.class)
                 .stream()
                 .map(String::toLowerCase)
                 .toList();
