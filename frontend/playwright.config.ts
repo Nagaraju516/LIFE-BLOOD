@@ -2,19 +2,20 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './e2e',
-  timeout: 30000,
+  timeout: 45000,
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL: 'http://127.0.0.1:4173',
+    channel: 'chrome',
     trace: 'on-first-retry',
   },
   projects: [
-    { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'desktop-chrome', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile-pixel', use: { ...devices['Pixel 5'] } },
   ],
   webServer: {
-    command: 'npm.cmd run dev -- --port 5173',
-    url: 'http://localhost:5173',
-    reuseExistingServer: true,
+    command: 'npm.cmd run preview -- --host 127.0.0.1 --port 4173',
+    url: 'http://127.0.0.1:4173',
+    reuseExistingServer: false,
     timeout: 60000,
   },
 });

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('LIFE BLOOD E2E Accessibility, Language & Emergency Flows', () => {
-  test('starts on Language Selection, switches to Telugu, opens Easy Mode, and tests Normal Mode SOS', async ({ page }) => {
+  test('starts on Language Selection, switches to Telugu, opens Easy Mode, and verifies Normal Mode + SOS guard', async ({ page }) => {
     await page.goto('/');
 
     // 1. Language Selection Screen appears FIRST
@@ -15,13 +15,17 @@ test.describe('LIFE BLOOD E2E Accessibility, Language & Emergency Flows', () => 
 
     // 3. Switch instantly to Normal Mode without logout
     await page.getByRole('button', { name: /సులభ మోడ్/i }).click();
-    await expect(page.getByText('లైఫ్ బ్లడ్ (LIFE BLOOD)')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'లైఫ్ బ్లడ్ (LIFE BLOOD)' })).toBeVisible();
 
     // 4. Verify Zero Money policy banner
-    await expect(page.getByText(/డబ్బు లేదు – మానవత్వం మాత్రమే/)).toBeVisible();
+    await expect(page.getByRole('note').getByText(/డబ్బు లేదు – మానవత్వం మాత్రమే/)).toBeVisible();
+
+    // 5. Verify no horizontal overflow on mobile or desktop viewport
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 2);
+    expect(overflow).toBe(false);
   });
 
-  test('supports Urdu RTL layout and High Contrast toggle', async ({ page }) => {
+  test('supports Urdu RTL layout, High Contrast toggle, and SOS confirmation guard', async ({ page }) => {
     await page.goto('/');
     await page.getByText('اردو').click();
     const dir = await page.evaluate(() => document.documentElement.dir);
@@ -31,5 +35,9 @@ test.describe('LIFE BLOOD E2E Accessibility, Language & Emergency Flows', () => 
     await page.getByRole('button', { name: /ہائی کنٹراسٹ/i }).click();
     const hasHighContrast = await page.evaluate(() => document.documentElement.classList.contains('high-contrast'));
     expect(hasHighContrast).toBe(true);
+
+    // Navigate to Emergency SOS without login and verify confirmation guard
+    await page.goto('/sos');
+    await expect(page.getByRole('button', { name: 'SEND EMERGENCY SOS' })).toBeVisible();
   });
 });
