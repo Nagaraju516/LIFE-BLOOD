@@ -46,11 +46,17 @@ export const OfflineStatusBanner: React.FC = () => {
       setPendingCount(offlineCache.getQueue().length);
     };
 
+    const onQueueUpdated = () => {
+      setPendingCount(offlineCache.getQueue().length);
+    };
+
     window.addEventListener('online', onOnline);
     window.addEventListener('offline', onOffline);
+    window.addEventListener('lifeblood:queue-updated', onQueueUpdated);
     return () => {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
+      window.removeEventListener('lifeblood:queue-updated', onQueueUpdated);
     };
   }, []);
 
