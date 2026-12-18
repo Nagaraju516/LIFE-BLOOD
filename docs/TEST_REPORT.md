@@ -24,15 +24,15 @@ Result: **BUILD SUCCESS — Tests run: 17, Failures: 0, Errors: 0, Skipped: 0**
 
 ### B. Frontend (React 18 + TypeScript + Vite 6 + Vitest 3.2.7)
 Commands executed: `npm.cmd run build` and `npm.cmd test` (after final frontend code edit)  
-- Production build (`tsc -b && vite build`): **PASSED** (`1654` modules transformed cleanly into `dist/`)
-- Unit & Component Tests (`vitest run`): **Test Files: 7 passed (7), Tests: 10 passed (10)**
+- Production build (`tsc -b && vite build`): **PASSED** (`1655` modules transformed cleanly into `dist/` with route-based code splitting; main JS bundle `348.50 kB` / `102.09 kB` gzip)
+- Unit & Component Tests (`vitest run`): **Test Files: 7 passed (7), Tests: 11 passed (11)**
 
 | Test File | Tests | Result | Verified Behaviors |
 |---|---:|---|---|
 | `i18nLanguageSwitching.test.tsx` | 1 | PASS | 12 native-script cards render first; immediate switch to Telugu (`తెలుగు`), Hindi (`हिन्दी`), and Urdu (`dir="rtl"`) |
 | `easyModeNavigation.test.tsx` | 2 | PASS | Telugu Easy Mode picture tiles + SOS without technical keys; step-by-step blood wizard with Back & Home buttons |
 | `voiceAssistantConfirmation.test.tsx` | 1 | PASS | Touch/keyboard fallback when microphone is absent; explicit YES/NO confirmation read-back before submission |
-| `offlineSyncQueue.test.tsx` | 1 | PASS | Cached hospitals with timestamps, default `108`/`112` helplines, and pending offline queue persistence |
+| `offlineSyncQueue.test.tsx` | 2 | PASS | Cached hospitals with timestamps, default `108`/`112` helplines, pending offline queue, and offline SOS queueing notice |
 | `zeroMoneyAndPrivacyUi.test.tsx` | 2 | PASS | Zero Money Policy banner verified; zero payment/UPI UI; SOS confirmation modal prevents accidental send |
 | `accessibilityAndDarkMode.test.tsx` | 1 | PASS | High contrast (`high-contrast` class), dark mode (`dark` class), slow voice toggle, and in-app visual process diagram |
 | `roleGuardAndAuth.test.tsx` | 2 | PASS | `RoleGuard` blocks unauthorized roles and allows authorized roles |
