@@ -54,9 +54,13 @@ public class AwarenessEntities {
         private Long id;
         private String languageCode = "en";
         private String question;
+        @Column(name = "option_a")
         private String optionA;
+        @Column(name = "option_b")
         private String optionB;
+        @Column(name = "option_c")
         private String optionC;
+        @Column(name = "option_d")
         private String optionD;
         private String correctOption;
         private String explanation;
@@ -91,6 +95,7 @@ public class AwarenessEntities {
         private String category;
         private String state;
         private String district;
+        @Column(name = "available_24x7")
         private boolean available24x7 = true;
         private boolean verified = true;
         private Instant lastVerifiedAt = Instant.now();
