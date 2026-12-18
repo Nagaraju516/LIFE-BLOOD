@@ -13,7 +13,7 @@ export default defineConfig({
     { name: 'mobile-pixel', use: { ...devices['Pixel 5'] } },
   ],
   webServer: {
-    command: 'npm.cmd run preview -- --host 127.0.0.1 --port 4173',
+    command: '.\\node_modules\\.bin\\vite.cmd preview --host 127.0.0.1 --port 4173',
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: false,
     timeout: 60000,
