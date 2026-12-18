@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --lb-font-family: 'Inter', 'Noto Sans', system-ui, -apple-system, sans-serif;
+  --lb-font-scale: 1;
+}
+
+html {
+  font-size: calc(16px * var(--lb-font-scale));
+  font-family: var(--lb-font-family);
+}
+
+/* High Contrast Accessibility Mode */
+html.high-contrast body {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+
+html.high-contrast .lb-card {
+  background-color: #111111 !important;
+  color: #ffffff !important;
+  border: 3px solid #facc15 !important;
+}
+
+html.high-contrast button:focus-visible,
+html.high-contrast a:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 4px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+/* Accessible touch target baseline */
+.lb-touch-target {
+  min-height: 48px;
+  min-width: 48px;
+}
+
+.lb-easy-tile {
+  min-height: 120px;
+  border-width: 3px;
+}
+
+/* Print styles for downloadable PDF impact reports */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}
