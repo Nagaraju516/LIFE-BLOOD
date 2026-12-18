@@ -48,6 +48,7 @@ export const EmergencySosPage: React.FC = () => {
   const [nearbyHospitals, setNearbyHospitals] = useState(offlineCache.getCachedHospitals().items);
   const [helplines, setHelplines] = useState(offlineCache.getCachedHelplines());
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [offlineQueuedNotice, setOfflineQueuedNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (navigator.onLine) {
@@ -82,31 +83,40 @@ export const EmergencySosPage: React.FC = () => {
 
   const handleSubmitSos = async () => {
     setErrorMsg(null);
+    setOfflineQueuedNotice(null);
     setConfirmModalOpen(false);
+    const payload = {
+      bloodGroup,
+      componentCode,
+      unitsRequired: 1,
+      priority: 'CRITICAL',
+      hospitalName,
+      city,
+      district,
+      contactPhone,
+      latitude: coords?.lat ?? null,
+      longitude: coords?.lon ?? null,
+      locationConsentGranted: locationConsent,
+      confirmedEmergency: true,
+      nightRequest,
+    };
     if (!navigator.onLine) {
-      speechService.playTone('error');
-      setErrorMsg(t('common.offlineWarning'));
-      speakText(t('common.offlineWarning'), slowVoice);
+      offlineCache.enqueueAction({
+        endpoint: '/emergency/sos',
+        method: 'POST',
+        payload,
+      });
+      window.dispatchEvent(new Event('lifeblood:queue-updated'));
+      speechService.playTone('confirm');
+      const offlineMsg = `${t('common.offlineWarning')} Saved offline to auto-send on reconnection — please call 108 or 112 immediately for urgent dispatch.`;
+      setOfflineQueuedNotice(offlineMsg);
+      speakText(offlineMsg, slowVoice);
       return;
     }
     try {
       const res = await apiRequest<SosResult>('/emergency/sos', {
         method: 'POST',
-        body: JSON.stringify({
-          bloodGroup,
-          componentCode,
-          unitsRequired: 1,
-          priority: 'CRITICAL',
-          hospitalName,
-          city,
-          district,
-          contactPhone,
-          latitude: coords?.lat ?? null,
-          longitude: coords?.lon ?? null,
-          locationConsentGranted: locationConsent,
-          confirmedEmergency: true,
-          nightRequest,
-        }),
+        body: JSON.stringify(payload),
       });
       setSosResult(res);
       setTrackCodeInput(res.trackingCode);
@@ -130,11 +140,17 @@ export const EmergencySosPage: React.FC = () => {
   };
 
   const handleEscalate = async () => {
-    if (!trackedCase) return;
-    const res = await apiRequest<{ escalationLevel: number }>(`/emergency/sos/${trackedCase.trackingCode}/escalate`, {
-      method: 'POST',
-    });
-    setTrackedCase({ ...trackedCase, escalationLevel: res.escalationLevel });
+    if (!trackedCase || trackedCase.escalationLevel >= 3) return;
+    setErrorMsg(null);
+    try {
+      const res = await apiRequest<{ escalationLevel: number }>(`/emergency/sos/${trackedCase.trackingCode}/escalate`, {
+        method: 'POST',
+      });
+      setTrackedCase({ ...trackedCase, escalationLevel: res.escalationLevel });
+      void handleTrackSos(trackedCase.trackingCode);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Unable to escalate SOS case');
+    }
   };
 
   return (
@@ -163,6 +179,13 @@ export const EmergencySosPage: React.FC = () => {
         <div role="alert" className="flex items-center gap-2 rounded-2xl bg-red-100 p-4 font-bold text-red-900">
           <AlertTriangle className="h-6 w-6 shrink-0" />
           <span>{errorMsg}</span>
+        </div>
+      )}
+
+      {offlineQueuedNotice && (
+        <div role="status" className="flex items-center gap-2 rounded-2xl border-2 border-amber-500 bg-amber-100 p-4 font-bold text-amber-950">
+          <AlertTriangle className="h-6 w-6 shrink-0 text-amber-700" />
+          <span>{offlineQueuedNotice}</span>
         </div>
       )}
 
@@ -247,9 +270,14 @@ export const EmergencySosPage: React.FC = () => {
             <div className="space-y-3 rounded-2xl border border-slate-200 p-4 dark:border-slate-700">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-black">{trackedCase.trackingCode} — {trackedCase.status}</span>
-                <button type="button" onClick={() => void handleEscalate()} className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-3 py-1 text-xs font-black text-slate-950">
+                <button
+                  type="button"
+                  disabled={trackedCase.escalationLevel >= 3}
+                  onClick={() => void handleEscalate()}
+                  className="inline-flex items-center gap-1 rounded-lg bg-amber-500 px-3 py-1 text-xs font-black text-slate-950 disabled:opacity-50"
+                >
                   <ArrowUpCircle className="h-4 w-4" />
-                  <span>Escalate (Level {trackedCase.escalationLevel})</span>
+                  <span>{trackedCase.escalationLevel >= 3 ? 'Max Escalation (Level 3)' : `Escalate (Level ${trackedCase.escalationLevel})`}</span>
                 </button>
               </div>
               <p className="text-xs font-semibold">
