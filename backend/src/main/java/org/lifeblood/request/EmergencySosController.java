@@ -128,12 +128,16 @@ public class EmergencySosController {
     @PostMapping("/{trackingCode}/escalate")
     @Transactional
     public ResponseEntity<Map<String, Object>> escalate(@PathVariable String trackingCode) {
-        RequestEntities.BloodRequest req = requestRepo.findByTrackingCode(trackingCode.trim().toUpperCase())
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "SOS tracking code not found."));
-        RequestEntities.EmergencyCase ec = emergencyCaseRepo.findByRequestId(req.getId())
-                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Emergency case not found."));
-        ec.setEscalationLevel(ec.getEscalationLevel() + 1);
-        emergencyCaseRepo.save(ec);
-        return ResponseEntity.ok(Map.of("trackingCode", req.getTrackingCode(), "escalationLevel", ec.getEscalationLevel()));
+        RequestEntities.EmergencyCase ec = requestService.escalateSosCase(trackingCode);
+        RequestEntities.BloodRequest req = requestRepo.findById(ec.getRequestId())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Blood request not found."));
+        notificationService.broadcastEmergencyAlert(
+                req.getTrackingCode(), req.getBloodGroup(), req.getDistrict(),
+                req.getHospitalName() + " (Escalation L" + ec.getEscalationLevel() + ")");
+        return ResponseEntity.ok(Map.of(
+                "trackingCode", req.getTrackingCode(),
+                "escalationLevel", ec.getEscalationLevel(),
+                "maxEscalationLevel", BloodRequestService.MAX_SOS_ESCALATION_LEVEL
+        ));
     }
 }

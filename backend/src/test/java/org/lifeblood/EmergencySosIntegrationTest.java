@@ -72,5 +72,26 @@ class EmergencySosIntegrationTest {
         // Public tracking endpoint returns timeline and masked phone
         mockMvc.perform(get("/api/v1/emergency/sos/" + trackingCode))
                 .andExpect(status().isOk());
+
+        // Escalation succeeds up to level 3, records timeline, and blocks level 4
+        MvcResult esc2 = mockMvc.perform(post("/api/v1/emergency/sos/" + trackingCode + "/escalate"))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(objectMapper.readTree(esc2.getResponse().getContentAsString()).get("escalationLevel").asInt()).isEqualTo(2);
+
+        MvcResult esc3 = mockMvc.perform(post("/api/v1/emergency/sos/" + trackingCode + "/escalate"))
+                .andExpect(status().isOk())
+                .andReturn();
+        assertThat(objectMapper.readTree(esc3.getResponse().getContentAsString()).get("escalationLevel").asInt()).isEqualTo(3);
+
+        mockMvc.perform(post("/api/v1/emergency/sos/" + trackingCode + "/escalate"))
+                .andExpect(status().isBadRequest());
+
+        MvcResult trackedAfter = mockMvc.perform(get("/api/v1/emergency/sos/" + trackingCode))
+                .andExpect(status().isOk())
+                .andReturn();
+        JsonNode trackedJson = objectMapper.readTree(trackedAfter.getResponse().getContentAsString());
+        assertThat(trackedJson.get("escalationLevel").asInt()).isEqualTo(3);
+        assertThat(trackedJson.get("timeline").toString()).contains("escalated to Level 3");
     }
 }
