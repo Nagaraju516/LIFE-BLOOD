@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { I18nProvider, useI18n } from './i18n/I18nContext';
 import { AccessibilityProvider, useAccessibility } from './context/AccessibilityContext';
@@ -16,22 +16,40 @@ import { EasyBloodRequestWizard } from './components/easy/EasyBloodRequestWizard
 import { EasyDonateGuide } from './components/easy/EasyDonateGuide';
 import { EasyHelpAndFeedback } from './components/easy/EasyHelpAndFeedback';
 import { NormalHomePage } from './pages/NormalHomePage';
-import { AuthPage } from './pages/AuthPage';
-import { ProfileAndPrivacyPage } from './pages/ProfileAndPrivacyPage';
-import { DonorDashboardPage } from './pages/DonorDashboardPage';
-import { NightAvailabilityPage } from './pages/NightAvailabilityPage';
-import { FamilyEmergencyDashboardPage } from './pages/FamilyEmergencyDashboardPage';
-import { EmergencySosPage } from './pages/EmergencySosPage';
-import { BloodRequestPage } from './pages/BloodRequestPage';
-import { BloodLocatorPage } from './pages/BloodLocatorPage';
-import { HospitalDashboardPage } from './pages/HospitalDashboardPage';
-import { BloodBankDashboardPage } from './pages/BloodBankDashboardPage';
-import { CommunityPage, DisasterResponsePage } from './pages/CommunityDisasterPage';
-import { AwarenessHubPage } from './pages/AwarenessHubPage';
-import { FeedbackCenterPage } from './pages/FeedbackCenterPage';
-import { ImpactReportPage } from './pages/ImpactReportPage';
-import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { apiRequest } from './services/apiClient';
+
+function lazyNamed<T extends React.ComponentType<any>>(
+  loader: () => Promise<Record<string, T>>,
+  exportName: string
+): React.LazyExoticComponent<T> {
+  return lazy(async () => {
+    const mod = await loader();
+    return { default: mod[exportName] };
+  });
+}
+
+const AuthPage = lazyNamed(() => import('./pages/AuthPage'), 'AuthPage');
+const ProfileAndPrivacyPage = lazyNamed(() => import('./pages/ProfileAndPrivacyPage'), 'ProfileAndPrivacyPage');
+const DonorDashboardPage = lazyNamed(() => import('./pages/DonorDashboardPage'), 'DonorDashboardPage');
+const NightAvailabilityPage = lazyNamed(() => import('./pages/NightAvailabilityPage'), 'NightAvailabilityPage');
+const FamilyEmergencyDashboardPage = lazyNamed(() => import('./pages/FamilyEmergencyDashboardPage'), 'FamilyEmergencyDashboardPage');
+const EmergencySosPage = lazyNamed(() => import('./pages/EmergencySosPage'), 'EmergencySosPage');
+const BloodRequestPage = lazyNamed(() => import('./pages/BloodRequestPage'), 'BloodRequestPage');
+const BloodLocatorPage = lazyNamed(() => import('./pages/BloodLocatorPage'), 'BloodLocatorPage');
+const HospitalDashboardPage = lazyNamed(() => import('./pages/HospitalDashboardPage'), 'HospitalDashboardPage');
+const BloodBankDashboardPage = lazyNamed(() => import('./pages/BloodBankDashboardPage'), 'BloodBankDashboardPage');
+const CommunityPage = lazyNamed(() => import('./pages/CommunityDisasterPage'), 'CommunityPage');
+const DisasterResponsePage = lazyNamed(() => import('./pages/CommunityDisasterPage'), 'DisasterResponsePage');
+const AwarenessHubPage = lazyNamed(() => import('./pages/AwarenessHubPage'), 'AwarenessHubPage');
+const FeedbackCenterPage = lazyNamed(() => import('./pages/FeedbackCenterPage'), 'FeedbackCenterPage');
+const ImpactReportPage = lazyNamed(() => import('./pages/ImpactReportPage'), 'ImpactReportPage');
+const AdminDashboardPage = lazyNamed(() => import('./pages/AdminDashboardPage'), 'AdminDashboardPage');
+
+const RouteLoader: React.FC = () => (
+  <div role="status" className="mx-auto max-w-3xl px-4 py-12 text-center text-base font-bold text-slate-600 dark:text-slate-300">
+    Loading LIFE BLOOD...
+  </div>
+);
 
 const AppShell: React.FC = () => {
   const { hasSelectedLanguage, t } = useI18n();
@@ -81,6 +99,7 @@ const AppShell: React.FC = () => {
 
       {appMode === 'EASY' ? (
         <main aria-label="Easy Mode Interface">
+          <Suspense fallback={<RouteLoader />}>
           {easyView === 'HOME' && (
             <EasyModeHome
               onNavigate={(v) => setEasyView(v)}
@@ -131,11 +150,13 @@ const AppShell: React.FC = () => {
               <EmergencySosPage />
             </div>
           )}
+          </Suspense>
         </main>
       ) : (
         <>
           <Navbar unreadNotifications={unreadCount} onOpenNotifications={() => setNotifOpen(true)} />
           <main>
+            <Suspense fallback={<RouteLoader />}>
             <Routes>
               <Route path="/" element={<NormalHomePage onOpenVoice={() => setVoiceOpen(true)} />} />
               <Route path="/auth" element={<AuthPage onSuccess={() => navigate('/')} />} />
@@ -157,6 +178,7 @@ const AppShell: React.FC = () => {
               <Route path="/admin" element={<RoleGuard allowedRoles={['MODERATOR', 'ADMIN', 'SUPER_ADMIN']}><AdminDashboardPage /></RoleGuard>} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
+            </Suspense>
           </main>
         </>
       )}

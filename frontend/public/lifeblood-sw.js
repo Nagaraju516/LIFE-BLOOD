@@ -1,5 +1,5 @@
-const CACHE_NAME = 'lifeblood-offline-v1';
-const APP_SHELL_URLS = ['/', '/index.html', '/manifest.webmanifest'];
+const CACHE_NAME = 'lifeblood-offline-v2';
+const APP_SHELL_URLS = ['/', '/index.html', '/manifest.webmanifest', '/lifeblood-icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
