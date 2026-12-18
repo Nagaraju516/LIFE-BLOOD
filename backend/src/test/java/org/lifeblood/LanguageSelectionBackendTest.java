@@ -7,8 +7,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -35,5 +37,12 @@ class LanguageSelectionBackendTest {
         mockMvc.perform(get("/api/v1/awareness/hub"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.helplines").isArray());
+
+        mockMvc.perform(get("/api/v1/policy/charter"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Security-Policy", containsString("default-src 'self'")))
+                .andExpect(header().string("Permissions-Policy", containsString("payment=()")))
+                .andExpect(jsonPath("$.zeroMoneyPolicy").value(true))
+                .andExpect(jsonPath("$.supportedLanguagesCount").value(12));
     }
 }
