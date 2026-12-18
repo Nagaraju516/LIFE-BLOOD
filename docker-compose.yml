@@ -1,0 +1,55 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: lifeblood-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-lifeblood}
+      MYSQL_USER: ${DB_USERNAME:-lifeblood_app}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-change_me_local_dev_only}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_root_password}
+    ports:
+      - "3306:3306"
+    volumes:
+      - lifeblood_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: lifeblood-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-lifeblood}
+      DB_USERNAME: ${DB_USERNAME:-lifeblood_app}
+      DB_PASSWORD: ${DB_PASSWORD:-change_me_local_dev_only}
+      JWT_SECRET: ${JWT_SECRET:-replace-with-256-bit-random-secret}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:80}
+    ports:
+      - "8080:8080"
+    volumes:
+      - lifeblood_uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: lifeblood-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  lifeblood_mysql_data:
+  lifeblood_uploads:
