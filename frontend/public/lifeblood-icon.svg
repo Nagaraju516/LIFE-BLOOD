@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="LIFE BLOOD">
+  <rect width="128" height="128" rx="28" fill="#c8102e"/>
+  <path d="M64 20C64 20 32 58 32 80C32 97.673 46.327 112 64 112C81.673 112 96 97.673 96 80C96 58 64 20 64 20Z" fill="#ffffff"/>
+  <rect x="59" y="64" width="10" height="30" rx="2" fill="#c8102e"/>
+  <rect x="49" y="74" width="30" height="10" rx="2" fill="#c8102e"/>
+</svg>
