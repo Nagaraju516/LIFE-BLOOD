@@ -17,7 +17,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public class RateLimitFilter extends OncePerRequestFilter {
 
     private static final int DEFAULT_MAX_PER_MINUTE = 120;
-    private static final int AUTH_SOS_MAX_PER_MINUTE = 25;
+    private final int authSosMaxPerMinute;
+
+    public RateLimitFilter(
+            @org.springframework.beans.factory.annotation.Value("${lifeblood.security.rate-limit-auth-per-minute:25}") int authSosMaxPerMinute) {
+        this.authSosMaxPerMinute = authSosMaxPerMinute;
+    }
 
     private record WindowCounter(long minuteEpoch, int count) {}
     private final Map<String, WindowCounter> counters = new ConcurrentHashMap<>();
@@ -27,7 +32,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         String path = request.getRequestURI();
         boolean strictBucket = path.startsWith("/api/v1/auth/") || path.startsWith("/api/v1/emergency/");
-        int limit = strictBucket ? AUTH_SOS_MAX_PER_MINUTE : DEFAULT_MAX_PER_MINUTE;
+        int limit = strictBucket ? authSosMaxPerMinute : DEFAULT_MAX_PER_MINUTE;
 
         String ip = request.getRemoteAddr() == null ? "unknown" : request.getRemoteAddr();
         String key = ip + ":" + (strictBucket ? "strict" : "std");
