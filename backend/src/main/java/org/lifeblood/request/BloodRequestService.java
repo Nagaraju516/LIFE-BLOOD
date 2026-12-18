@@ -20,6 +20,8 @@ public class BloodRequestService {
     public static final List<String> ACTIVE_STATUSES = List.of(
             "PENDING_VERIFICATION", "VERIFIED_SEARCHING", "DONOR_RESPONDED", "CROSS_MATCH_IN_PROGRESS"
     );
+    public static final Set<String> TERMINAL_STATUSES = Set.of("COMPLETED_VERIFIED", "CANCELLED", "EXPIRED");
+    public static final int MAX_SOS_ESCALATION_LEVEL = 3;
 
     private final RequestRepositories.BloodRequestRepository requestRepo;
     private final RequestRepositories.RequestStatusHistoryRepository historyRepo;
@@ -150,6 +152,32 @@ public class BloodRequestService {
         ec.setLocationConsentGranted(locationConsent);
         ec.setEscalationLevel(1);
         return emergencyCaseRepo.save(ec);
+    }
+
+    @Transactional
+    public RequestEntities.EmergencyCase escalateSosCase(String trackingCode) {
+        RequestEntities.BloodRequest req = requestRepo.findByTrackingCode(trackingCode.trim().toUpperCase())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "SOS tracking code not found."));
+        RequestEntities.EmergencyCase ec = emergencyCaseRepo.findByRequestId(req.getId())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Emergency case not found."));
+
+        if (TERMINAL_STATUSES.contains(req.getStatus()) || ec.getClosedAt() != null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Cannot escalate a closed or completed SOS request.");
+        }
+        if (ec.getEscalationLevel() >= MAX_SOS_ESCALATION_LEVEL) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Maximum SOS escalation level (" + MAX_SOS_ESCALATION_LEVEL + ") reached.");
+        }
+
+        int nextLevel = ec.getEscalationLevel() + 1;
+        ec.setEscalationLevel(nextLevel);
+        ec = emergencyCaseRepo.save(ec);
+
+        recordHistory(req.getId(), req.getStatus(), req.getStatus(), null,
+                "Emergency SOS escalated to Level " + nextLevel + " of " + MAX_SOS_ESCALATION_LEVEL);
+        auditService.record(null, "PUBLIC_SOS", "SOS_ESCALATED", "BLOOD_REQUEST", req.getTrackingCode(),
+                "Escalated to Level " + nextLevel, null, "ALERT");
+        return ec;
     }
 
     public List<RequestEntities.RequestStatusHistory> getTimeline(Long requestId) {
