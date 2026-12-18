@@ -1,8 +1,8 @@
 import React from 'react';
 import { Droplet, HeartHandshake, Building2, Mic, HelpCircle, Siren, Volume2, PhoneCall } from 'lucide-react';
-import { useI18n } from '../i18n/I18nContext';
-import { useAccessibility } from '../context/AccessibilityContext';
-import { speechService } from '../services/speechService';
+import { useI18n } from '../../i18n/I18nContext';
+import { useAccessibility } from '../../context/AccessibilityContext';
+import { speechService } from '../../services/speechService';
 
 export type EasyView = 'HOME' | 'NEED_BLOOD' | 'DONATE' | 'HOSPITAL' | 'HELP' | 'SOS';
 

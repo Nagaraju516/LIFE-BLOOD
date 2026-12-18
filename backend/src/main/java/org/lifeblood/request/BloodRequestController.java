@@ -100,20 +100,22 @@ public class BloodRequestController {
     public ResponseEntity<List<Map<String, Object>>> activeRequests() {
         return ResponseEntity.ok(requestRepo.findByStatusInOrderByCreatedAtDesc(BloodRequestService.ACTIVE_STATUSES)
                 .stream()
-                .map(r -> Map.<String, Object>of(
-                        "id", r.getId(),
-                        "trackingCode", r.getTrackingCode(),
-                        "bloodGroup", r.getBloodGroup(),
-                        "componentCode", r.getComponentCode(),
-                        "unitsRequired", r.getUnitsRequired(),
-                        "priority", r.getPriority(),
-                        "status", r.getStatus(),
-                        "hospitalName", r.getHospitalName(),
-                        "city", r.getCity(),
-                        "district", r.getDistrict(),
-                        "maskedPhone", PrivacyMaskUtils.maskPhone(r.getContactPhone()),
-                        "createdAt", r.getCreatedAt()
-                ))
+                .map(r -> {
+                    Map<String, Object> m = new java.util.LinkedHashMap<>();
+                    m.put("id", r.getId());
+                    m.put("trackingCode", r.getTrackingCode());
+                    m.put("bloodGroup", r.getBloodGroup());
+                    m.put("componentCode", r.getComponentCode());
+                    m.put("unitsRequired", r.getUnitsRequired());
+                    m.put("priority", r.getPriority());
+                    m.put("status", r.getStatus());
+                    m.put("hospitalName", r.getHospitalName());
+                    m.put("city", r.getCity());
+                    m.put("district", r.getDistrict());
+                    m.put("maskedPhone", PrivacyMaskUtils.maskPhone(r.getContactPhone()));
+                    m.put("createdAt", r.getCreatedAt());
+                    return m;
+                })
                 .toList());
     }
 
