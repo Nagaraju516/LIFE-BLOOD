@@ -107,7 +107,7 @@ export const EmergencySosPage: React.FC = () => {
         payload,
       });
       window.dispatchEvent(new Event('lifeblood:queue-updated'));
-      speechService.playTone('confirm');
+      speechService.playTone('success');
       const offlineMsg = `${t('common.offlineWarning')} Saved offline to auto-send on reconnection — please call 108 or 112 immediately for urgent dispatch.`;
       setOfflineQueuedNotice(offlineMsg);
       speakText(offlineMsg, slowVoice);

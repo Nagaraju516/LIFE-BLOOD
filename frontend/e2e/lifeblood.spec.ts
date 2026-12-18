@@ -40,4 +40,39 @@ test.describe('LIFE BLOOD E2E Accessibility, Language & Emergency Flows', () => 
     await page.goto('/sos');
     await expect(page.getByRole('button', { name: 'SEND EMERGENCY SOS' })).toBeVisible();
   });
+
+  test('renders lazy-loaded routes cleanly and queues Emergency SOS offline with 108/112 fallback', async ({ page, context }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/');
+    await page.getByRole('button', { name: /^English/i }).click();
+    await page.getByRole('button', { name: /Normal Mode/i }).click();
+
+    await page.goto('/locator');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+    await page.goto('/awareness');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+    await page.goto('/sos');
+    await expect(page.getByRole('button', { name: 'SEND EMERGENCY SOS' })).toBeVisible();
+
+    await context.setOffline(true);
+    await page.evaluate(() => window.dispatchEvent(new Event('offline')));
+
+    await page.getByPlaceholder('Hospital Name').fill('Gandhi Hospital');
+    await page.getByPlaceholder('District').fill('Hyderabad');
+    await page.getByPlaceholder('Phone Number').fill('9911223344');
+    await page.getByRole('button', { name: 'SEND EMERGENCY SOS' }).click();
+    await page.getByRole('button', { name: 'Confirm' }).click();
+
+    await expect(page.getByText(/108 or 112/i)).toBeVisible();
+    const queued = await page.evaluate(() => JSON.parse(localStorage.getItem('lifeblood_pending_sync_queue') || '[]'));
+    expect(queued).toHaveLength(1);
+    expect(queued[0].endpoint).toBe('/emergency/sos');
+
+    await context.setOffline(false);
+    expect(pageErrors).toEqual([]);
+  });
 });
