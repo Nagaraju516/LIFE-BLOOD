@@ -1,0 +1,10 @@
+{
+  "name": "LIFE BLOOD — One Drop Can Save a Life",
+  "short_name": "LIFE BLOOD",
+  "description": "Free, Voluntary, Accessible Blood Donation & Emergency Coordination Platform. No Money, Only Humanity.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#c8102e",
+  "icons": []
+}
